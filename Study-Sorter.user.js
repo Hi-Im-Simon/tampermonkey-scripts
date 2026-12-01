@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Study Sorter
 // @namespace    study-sorter
-// @version      2.5.5
+// @version      2.5.6
 // @description  Sort and highlight studies with editable rules, numeric conditions and sort priorities.
 // @match        https://config.example.invalid/*
 // @grant        GM_getValue
@@ -1040,6 +1040,11 @@
     }
     .available-studies-section > ul[data-pss-compact] > li[data-pss-gap="group"] > div:first-of-type {
       margin-block-start: ${GROUP_GAP}px !important;
+    }
+    .available-studies-section > ul > li[data-pss-highlight] {
+      /* Dark Reader can rewrite the rules before it processes the card's colors. */
+      --darkreader-border--pss-border: var(--pss-border);
+      --darkreader-bg--pss-background: var(--pss-background);
     }
     .available-studies-section > ul > li[data-pss-highlight] > div:first-of-type {
       outline: 3px solid var(--pss-border);
