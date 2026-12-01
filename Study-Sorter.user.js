@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Study Sorter
 // @namespace    study-sorter
-// @version      2.5.3
+// @version      2.5.5
 // @description  Sort and highlight studies with editable rules, numeric conditions and sort priorities.
 // @match        https://config.example.invalid/*
 // @grant        GM_getValue
@@ -1044,7 +1044,10 @@
     .available-studies-section > ul > li[data-pss-highlight] > div:first-of-type {
       outline: 3px solid var(--pss-border);
       outline-offset: -3px;
-      background-color: var(--pss-background);
+    }
+    .available-studies-section > ul > li[data-pss-highlight] > div:first-of-type:not(:has(> [data-testid="base-card-content"])),
+    .available-studies-section > ul > li[data-pss-highlight] > div:first-of-type > [data-testid="base-card-content"] {
+      background-color: var(--pss-background) !important;
     }
     [data-pss-pick-target] {
       outline: 2px dashed #5656cc !important;
