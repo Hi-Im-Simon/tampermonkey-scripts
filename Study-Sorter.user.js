@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Study Sorter
 // @namespace    study-sorter
-// @version      2.5.1
+// @version      2.5.3
 // @description  Sort and highlight studies with editable rules, numeric conditions and sort priorities.
 // @match        https://config.example.invalid/*
 // @grant        GM_getValue
@@ -386,6 +386,7 @@
 
   function updateStudies() {
     updateScheduled = false;
+    if (document.hidden) return;
     const onStudiesPage = isStudiesPage();
     if (onStudiesPage && !panelHost.isConnected)
       document.body.append(panelHost);
@@ -450,7 +451,7 @@
   function scheduleUpdate() {
     if (updateScheduled) return;
     updateScheduled = true;
-    requestAnimationFrame(updateStudies);
+    queueMicrotask(updateStudies);
   }
 
   function affectsStudyPage(record) {
@@ -459,6 +460,16 @@
         ? record.target
         : record.target.parentElement;
 
+    if (record.attributeName === "style") {
+      // Reapply styles removed by the page without reacting to our own writes.
+      return (
+        activeItems.has(target) &&
+        (!target.style.getPropertyValue("--pss-order") ||
+          (target.hasAttribute("data-pss-highlight") &&
+            (!target.style.getPropertyValue("--pss-border") ||
+              !target.style.getPropertyValue("--pss-background"))))
+      );
+    }
     if (target?.closest(OBSERVED_SECTIONS)) return true;
     if (record.type === "attributes") {
       return (
@@ -1691,6 +1702,7 @@
   renderRules();
   showStatus("");
   const observer = new MutationObserver((records) => {
+    if (document.hidden) return;
     if (
       (isStudiesPage() && !panelHost.isConnected) ||
       records.some(affectsStudyPage)
@@ -1702,7 +1714,17 @@
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["class", "data-testid", "aria-label", "title", "hidden"],
+    attributeFilter: [
+      "class",
+      "data-testid",
+      "aria-label",
+      "title",
+      "hidden",
+      "style",
+    ],
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) scheduleUpdate();
   });
   window.addEventListener("urlchange", scheduleUpdate);
   window.addEventListener("popstate", scheduleUpdate);
